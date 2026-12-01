@@ -30,7 +30,6 @@ class JoyInterface(Node):
 
         # Create control topic publishers (directly replacing joy_teleop functionality)
         self.cmd_vel_pub = self.create_publisher(Twist, "cmd_vel", 10)
-        self.emergency_stop_pub = self.create_publisher(Float32, "emergency_stop", 10)
         self.start_control_pub = self.create_publisher(Float32, "start_control", 10)
         self.switch_mode_pub = self.create_publisher(Float32, "switch_mode", 10)
         self.walk_mode_pub = self.create_publisher(Float32, "walk_mode", 10)
@@ -42,11 +41,10 @@ class JoyInterface(Node):
         self.joy_msg = Joy()
         self.joy_msg.header.frame_id = "joy_interface"
         self.joy_msg.axes = [0.0] * 8  # 8 axes
-        self.joy_msg.buttons = [0] * 9  # 9 buttons
+        self.joy_msg.buttons = [0] * 9  # 9 buttons (indices 0,2,3,7,8 used by RLControllerBase)
 
         # Initialize control messages
         self.cmd_vel_msg = Twist()
-        self.emergency_stop_msg = Float32()
         self.start_control_msg = Float32()
         self.switch_mode_msg = Float32()
         self.walk_mode_msg = Float32()
@@ -362,18 +360,6 @@ class JoyInterface(Node):
             else:
                 self.deactivate_dreamwaq_mode()
 
-    def activate_emergency_stop(self):
-        """Activate emergency stop"""
-        self.emergency_stop_msg.data = 1.0
-        self.emergency_stop_pub.publish(self.emergency_stop_msg)
-        self.get_logger().warn("Emergency stop activated!")
-
-    def deactivate_emergency_stop(self):
-        """Release emergency stop"""
-        self.emergency_stop_msg.data = 0.0
-        self.emergency_stop_pub.publish(self.emergency_stop_msg)
-        self.get_logger().info("Emergency stop released")
-
     def activate_switch_mode(self):
         """Activate mode switch"""
         self.switch_mode_msg.data = 1.0
@@ -489,17 +475,13 @@ class JoyInterface(Node):
         )
         button_title.grid(row=0, column=0, pady=(0, 10))
 
-        # Button grid
+        # Button grid (only active buttons with real controller bindings)
         buttons_info = [
-            ("Mode Switch\n(Lie ↔ Stand)", 0, "#FF9800"),
-            ("Emergency Stop\n(Use with another e-stop)", 1, "#D32F2F"),
-            ("Enter Walk Mode", 2, "#2196F3"),
-            ("Position Control Mode", 3, "#9C27B0"),
-            ("Deadman Button\n(Must press to move)", 4, "#F44336"),
-            ("Emergency Stop\n(Use with another e-stop)", 5, "#D32F2F"),
-            ("Emergency Stop", 6, "#D32F2F"),
             ("Start/Stop Control", 7, "#4CAF50"),
+            ("Mode Switch\n(Lie ↔ Stand)", 0, "#FF9800"),
+            ("Enter Walk Mode", 2, "#2196F3"),
             ("Enter DreamWaQ Mode", 8, "#00695C"),
+            ("Position Control Mode", 3, "#9C27B0"),
         ]
 
         button_grid = tk.Frame(button_frame, bg="#f0f0f0")
@@ -519,7 +501,6 @@ class JoyInterface(Node):
             btn = tk.Button(
                 button_grid,
                 text=text,
-                command=lambda bid=button_id: self.on_button_click(bid),
                 bg=color,
                 fg="white",
                 font=("Arial", 10),  # Increased font size from 9 to 10
@@ -531,32 +512,10 @@ class JoyInterface(Node):
                 pady=6,  # Slightly increased internal vertical padding
             )
             btn.grid(row=row, column=col, padx=10, pady=6, sticky="ew")  # External padding
-
-            # Special handling for toggle buttons (deadman button and start/stop control)
-            if button_id == 4:  # Deadman button
-                # Deadman button only responds to click events, not press/release
-                btn.bind(
-                    "<Button-1>",
-                    lambda e, bid=button_id: self.on_deadman_button_click(bid),
-                )
-            elif button_id in [0, 2, 3, 7, 8]:  # Toggle buttons: mode switch, walk mode, position control, start control, DreamWaQ
-                # Toggle buttons only use click event (handled by command), no press/release
-                # Remove default command and use click binding to avoid double triggering
-                btn.config(command=None)
-                btn.bind(
-                    "<Button-1>",
-                    lambda e, bid=button_id: self.on_button_click(bid),
-                )
-            else:
-                # Other buttons bind mouse press and release events
-                btn.bind(
-                    "<ButtonPress-1>",
-                    lambda e, bid=button_id: self.on_button_press(bid),
-                )
-                btn.bind(
-                    "<ButtonRelease-1>",
-                    lambda e, bid=button_id: self.on_button_release(bid),
-                )
+            btn.bind(
+                "<Button-1>",
+                lambda e, bid=button_id: self.on_button_click(bid),
+            )
 
     def on_joystick_click(self, event, canvas, x_axis, y_axis):
         """Joystick click event"""
@@ -647,20 +606,6 @@ class JoyInterface(Node):
         # Update cmd_vel message
         self.update_cmd_vel()
 
-    def on_deadman_button_click(self, button_id):
-        """Deadman button click event (toggle mode)"""
-        if button_id == 4:  # Deadman button
-            current_state = self.joy_msg.buttons[button_id]
-            self.joy_msg.buttons[button_id] = 1 if current_state == 0 else 0
-            new_state = self.joy_msg.buttons[button_id]
-
-            if new_state == 1:
-                self.get_logger().info("Deadman button activated - Robot can now move")
-            else:
-                self.get_logger().info("Deadman button released - Robot stops moving")
-                # Stop movement
-                self.stop_robot_movement()
-
     def stop_robot_movement(self):
         """Stop robot movement"""
         # Reset all movement axes
@@ -672,29 +617,8 @@ class JoyInterface(Node):
         self.update_cmd_vel()
         self.get_logger().info("Robot movement stopped")
 
-    def on_button_press(self, button_id):
-        """Button press event"""
-        self.joy_msg.buttons[button_id] = 1
-        self.get_logger().info(f"Button {button_id} pressed")
-
-        # Handle special button functionality
-        self.handle_button_function(button_id, True)
-
-    def on_button_release(self, button_id):
-        """Button release event"""
-        self.joy_msg.buttons[button_id] = 0
-        self.get_logger().info(f"Button {button_id} released")
-
-        # Handle special button functionality
-        self.handle_button_function(button_id, False)
-
     def on_button_click(self, button_id):
         """Button click event (for toggle buttons)"""
-        # Skip deadman button as it has special handling
-        if button_id == 4:
-            return
-
-        # For certain buttons, maintain state after clicking
         if button_id in [
             0,
             2,
@@ -710,23 +634,6 @@ class JoyInterface(Node):
 
             # Handle control functionality
             self.handle_button_function(button_id, self.joy_msg.buttons[button_id] == 1)
-        # For emergency stop buttons, need to use together
-        elif button_id in [1, 5]:  # Emergency stop buttons
-            # If both emergency stop buttons are pressed, activate emergency stop
-            if button_id == 1:
-                self.joy_msg.buttons[1] = 1 if self.joy_msg.buttons[1] == 0 else 0
-            elif button_id == 5:
-                self.joy_msg.buttons[5] = 1 if self.joy_msg.buttons[5] == 0 else 0
-
-            # Check if both emergency stop buttons are pressed
-            if self.joy_msg.buttons[1] == 1 and self.joy_msg.buttons[5] == 1:
-                self.get_logger().warn("Emergency stop activated!")
-                self.activate_emergency_stop()
-            else:
-                self.get_logger().info(
-                    f"Button {button_id} state toggled to: {self.joy_msg.buttons[button_id]}"
-                )
-                self.deactivate_emergency_stop()
 
     def publish_joy(self):
         """Publish joy message"""

@@ -181,7 +181,7 @@ python3 install/deploy_assets/scripts/joy_interface.py
 
 ### 5. 上机与安全退出顺序
 * **悬空验证**：`Start/Stop Control`（`DEFAULT → LIE`）→ `Mode Switch`（`LIE → STAND`）→ `Enter Walk Mode` / `Enter DreamWaQ Mode` 验证正常后，点 `Position Control Mode` 退回 `STAND`。
-* **落地行走**：在 `STAND` 状态下缓慢下放踩稳地面，再次点击 `Enter Walk Mode` / `Enter DreamWaQ Mode`，激活 `Deadman Button` 后轻推摇杆控制移动（暂未接入实体手柄）。
+* **落地行走**：在 `STAND` 状态下缓慢下放踩稳地面，再次点击 `Enter Walk Mode` / `Enter DreamWaQ Mode`，轻推摇杆或键盘方向键控制移动（暂未接入实体手柄）。
 * **安全退出**：
   1. 在地面先点 **`Position Control Mode`** 切回 `STAND` 站稳；
   2. 拉紧吊绳离地后再点 **`Start/Stop Control`** 脱力（`DEFAULT`）；

@@ -79,6 +79,7 @@ class AcController : public RLControllerBase {
 
   bool isfirstRecObs_{true};
   bool pendingWalkColdStart_{false};
+  int walkColdStartWaitLoops_{0};
 };
 
 }  // namespace legged

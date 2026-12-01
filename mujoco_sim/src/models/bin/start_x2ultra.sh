@@ -20,6 +20,9 @@ start_iox_roudi() {
 start_iox_roudi
 
 source ../share/ros2_plugin_proto/local_setup.bash
+if [ -f "../../aimdk_v1.1.0/install/setup.bash" ]; then
+  source ../../aimdk_v1.1.0/install/setup.bash
+fi
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$(pwd):$(pwd)/../lib
 
 ./aimrt_main --cfg_file_path=./cfg/x2ultra_cfg.yaml

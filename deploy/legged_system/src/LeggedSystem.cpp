@@ -272,7 +272,8 @@ void LeggedSystemHardware::updateRawImuState(const sensor_msgs::msg::Imu& msg) {
 void LeggedSystemHardware::legStateCallback(const std::shared_ptr<const aimdk_msgs::msg::JointStateArray>& msg) {
   const auto recv_stamp_ns = NowSystemNs();
   JointStateSample<kLegDof> sample;
-  sample.stamp_ns = ResolveStampNs(msg->header, recv_stamp_ns);
+  // Use local receive timestamp so cross-machine clock skew cannot stall state alignment.
+  sample.stamp_ns = recv_stamp_ns;
   for (size_t i = 0; i < kLegDof; ++i) {
     sample.pos[i] = static_cast<float>(msg->joints[i].position);
     sample.vel[i] = static_cast<float>(msg->joints[i].velocity);
@@ -287,7 +288,7 @@ void LeggedSystemHardware::legStateCallback(const std::shared_ptr<const aimdk_ms
 void LeggedSystemHardware::armStateCallback(const std::shared_ptr<const aimdk_msgs::msg::JointStateArray>& msg) {
   const auto recv_stamp_ns = NowSystemNs();
   JointStateSample<kArmDof> sample;
-  sample.stamp_ns = ResolveStampNs(msg->header, recv_stamp_ns);
+  sample.stamp_ns = recv_stamp_ns;
   for (size_t i = 0; i < kArmDof; ++i) {
     sample.pos[i] = static_cast<float>(msg->joints[i].position);
     sample.vel[i] = static_cast<float>(msg->joints[i].velocity);
@@ -302,7 +303,7 @@ void LeggedSystemHardware::armStateCallback(const std::shared_ptr<const aimdk_ms
 void LeggedSystemHardware::waistStateCallback(const std::shared_ptr<const aimdk_msgs::msg::JointStateArray>& msg) {
   const auto recv_stamp_ns = NowSystemNs();
   JointStateSample<kWaistDof> sample;
-  sample.stamp_ns = ResolveStampNs(msg->header, recv_stamp_ns);
+  sample.stamp_ns = recv_stamp_ns;
   for (size_t i = 0; i < kWaistDof; ++i) {
     sample.pos[i] = static_cast<float>(msg->joints[i].position);
     sample.vel[i] = static_cast<float>(msg->joints[i].velocity);
@@ -317,7 +318,7 @@ void LeggedSystemHardware::waistStateCallback(const std::shared_ptr<const aimdk_
 void LeggedSystemHardware::headStateCallback(const std::shared_ptr<const aimdk_msgs::msg::JointStateArray>& msg) {
   const auto recv_stamp_ns = NowSystemNs();
   JointStateSample<kHeadDof> sample;
-  sample.stamp_ns = ResolveStampNs(msg->header, recv_stamp_ns);
+  sample.stamp_ns = recv_stamp_ns;
   for (size_t i = 0; i < kHeadDof; ++i) {
     sample.pos[i] = static_cast<float>(msg->joints[i].position);
     sample.vel[i] = static_cast<float>(msg->joints[i].velocity);
@@ -332,7 +333,7 @@ void LeggedSystemHardware::headStateCallback(const std::shared_ptr<const aimdk_m
 void LeggedSystemHardware::imuCallback(const std::shared_ptr<const sensor_msgs::msg::Imu>& msg) {
   const auto recv_stamp_ns = NowSystemNs();
   ImuSample sample;
-  sample.stamp_ns = ResolveStampNs(msg->header, recv_stamp_ns);
+  sample.stamp_ns = recv_stamp_ns;
   sample.orientation = {msg->orientation.x, msg->orientation.y, msg->orientation.z, msg->orientation.w};
   sample.angular_velocity = {msg->angular_velocity.x, msg->angular_velocity.y, msg->angular_velocity.z};
   sample.linear_acceleration = {msg->linear_acceleration.x, msg->linear_acceleration.y, msg->linear_acceleration.z};

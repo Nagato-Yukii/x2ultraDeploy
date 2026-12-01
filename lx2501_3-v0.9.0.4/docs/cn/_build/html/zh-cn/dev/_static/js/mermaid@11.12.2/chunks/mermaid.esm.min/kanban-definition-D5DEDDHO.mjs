@@ -1,1 +1,0 @@
-../../../../../../../en/dev/_static/js/mermaid@11.12.2/chunks/mermaid.esm.min/kanban-definition-D5DEDDHO.mjs

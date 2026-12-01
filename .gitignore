@@ -1,0 +1,16 @@
+# Build, install & prebuilt artifacts
+build/
+install/
+log/
+_deps/
+mujoco_sim_install/
+prebuilt_aarch64/
+compile_commands.json
+
+# Python virtual environments & bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.cache/
+.pytest_cache/

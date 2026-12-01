@@ -1,1 +1,0 @@
-../../../../en/dev/_static/js/badge_only.js

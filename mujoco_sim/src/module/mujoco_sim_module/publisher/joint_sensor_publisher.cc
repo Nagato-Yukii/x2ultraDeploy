@@ -132,9 +132,7 @@ void JointSensorRos2Publisher::PublishSensorData() {
       state.position = state_array[i].jointpos_state;
       state.velocity = state_array[i].jointvel_state;
       state.effort = state_array[i].jointactuatorfrc_state;
-      state.coil_temp = state_array[i].coil_temp_state;  // 使用来自 .h 的快照默认值
-      state.motor_temp = state_array[i].motor_temp_state;
-      state.motor_vol = state_array[i].motor_vol_state;
+      state.error_code = state_array[i].error_code_state;
       joint_state.joints[i] = state;
     }
 

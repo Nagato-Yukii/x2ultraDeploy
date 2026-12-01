@@ -7,17 +7,20 @@
 namespace legged {
 
 namespace {
-constexpr double kWalkColdStartPosTolerance = 0.03;
-constexpr double kWalkColdStartVelTolerance = 0.10;
+constexpr double kWalkColdStartPosTolerance = 0.15;
+constexpr double kWalkColdStartVelTolerance = 0.50;
+constexpr int kWalkColdStartMaxWaitLoops = 250;  // 0.5s at 500 Hz fallback for real robot
 }
 
 void AcController::handleWalkMode() {
   if (pendingWalkColdStart_) {
+    const double maxPosErr = (propri_.jointPos - defaultJointAnglesActuated_).cwiseAbs().maxCoeff();
+    const double maxVel = propri_.jointVel.cwiseAbs().maxCoeff();
     const bool standPoseReached =
-        ((propri_.jointPos - defaultJointAnglesActuated_).cwiseAbs().maxCoeff() < kWalkColdStartPosTolerance) &&
-        (propri_.jointVel.cwiseAbs().maxCoeff() < kWalkColdStartVelTolerance);
+        (maxPosErr < kWalkColdStartPosTolerance) && (maxVel < kWalkColdStartVelTolerance);
+    const bool waitTimedOut = (++walkColdStartWaitLoops_ >= kWalkColdStartMaxWaitLoops);
 
-    if (!standPoseReached) {
+    if (!standPoseReached && !waitTimedOut) {
       for (int i = 0; i < actionsSize_; i++) {
         const int jointIndex = leg_joint_mapping[i];
         const std::string partName = jointNames[jointIndex];
@@ -36,8 +39,12 @@ void AcController::handleWalkMode() {
     std::fill(actions_.begin(), actions_.end(), static_cast<tensor_element_t>(0));
     loopCount_ = 0;
     pendingWalkColdStart_ = false;
+    walkColdStartWaitLoops_ = 0;
     RCLCPP_INFO_STREAM(rclcpp::get_logger("rclcpp"),
-                       "Walk cold start armed after reset-to-stand; first policy frame will bootstrap history.");
+                       "Walk cold start armed ("
+                           << (standPoseReached ? "stand pose reached" : "wait timeout")
+                           << ", maxPosErr=" << maxPosErr << ", maxVel=" << maxVel
+                           << "); first policy frame will bootstrap history.");
   }
 
   if (loopCount_ % robotCfg_.controlCfg.decimation == 0) {
@@ -78,6 +85,7 @@ void AcController::handleWalkMode() {
 void AcController::onEnterWalk() {
   resetStandHoldReference();
   pendingWalkColdStart_ = true;
+  walkColdStartWaitLoops_ = 0;
 }
 
 void AcController::onEnterDreamWaq() {

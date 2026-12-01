@@ -20,6 +20,10 @@ else
     INSTALL_DIR="$DEPLOY_DIR/install"
 fi
 
+if [ -f "$DEPLOY_DIR/../aimdk_v1.1.0/install/setup.bash" ]; then
+    source "$DEPLOY_DIR/../aimdk_v1.1.0/install/setup.bash"
+fi
+
 if [ "${USE_FASTRTPS_PROFILE:-0}" = "1" ] && [ -f "$DEPLOY_DIR/ros_dds_configuration.xml" ]; then
     export FASTRTPS_DEFAULT_PROFILES_FILE="$DEPLOY_DIR/ros_dds_configuration.xml"
 else

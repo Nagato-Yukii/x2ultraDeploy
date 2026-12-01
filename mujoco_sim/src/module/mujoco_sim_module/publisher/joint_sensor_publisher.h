@@ -65,10 +65,8 @@ class JointSensorPublisherBase : public PublisherBase {
     double jointpos_state = 0.0;
     double jointvel_state = 0.0;
     double jointactuatorfrc_state = 0.0;
-    // X2 特有字段预留
-    uint8_t coil_temp_state = 40;
-    uint8_t motor_temp_state = 40;
-    uint8_t motor_vol_state = 24;  // 假设 X2 电压为 24V
+    // AimDK v1.1.0 JointState.error_code
+    uint16_t error_code_state = 0;
   };
 
   Options options_;

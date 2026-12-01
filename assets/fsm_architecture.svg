@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 26px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 14px; fill: #475569; }
+      .sec-label { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+      .state-name { font-family: "DejaVu Sans", "Noto Sans CJK SC", sans-serif; font-size: 20px; font-weight: 700; fill: #FFFFFF; }
+      .state-cn { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .state-desc { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 12px; fill: #475569; }
+      .edge-main { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1E293B; }
+      .edge-topic { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #334155; }
+      .edge-red { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 12.5px; font-weight: 700; fill: #B91C1C; }
+      .badge-text { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 11px; font-weight: 700; }
+      .footer { font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", sans-serif; font-size: 12px; fill: #64748B; }
+    </style>
+
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7E22CE"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" rx="16" fill="#F8FAFC"/>
+  <rect x="16" y="16" width="1248" height="688" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="62" class="title">x2ultraDeploy 运控状态机（FSM）转换架构图</text>
+  <text x="48" y="88" class="subtitle">RLControllerBase (500 Hz 底层控制循环 / 50 Hz 策略推理) · AimDK v1.1.0 · X2 Ultra 31-DoF</text>
+  <line x1="48" y1="104" x2="1232" y2="104" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Zone backgrounds -->
+  <!-- Safe / PD Zone -->
+  <rect x="44" y="122" width="760" height="420" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="64" y="148" class="sec-label" fill="#475569">安全过渡与固定 PD 位控区（建议悬空切入 / 退出）</text>
+
+  <!-- RL Policy Zone -->
+  <rect x="832" y="122" width="404" height="420" rx="14" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="852" y="148" class="sec-label" fill="#0F766E">RL 策略主动控制区（ONNX Runtime 50 Hz）</text>
+
+  <!-- ================= STATE NODES ================= -->
+
+  <!-- 1. DEFAULT -->
+  <g>
+    <rect x="70" y="245" width="205" height="145" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+    <path d="M 70 257 Q 70 245 82 245 L 263 245 Q 275 245 275 257 L 275 289 L 70 289 Z" fill="#475569"/>
+    <text x="172" y="274" text-anchor="middle" class="state-name">DEFAULT</text>
+    <text x="172" y="312" text-anchor="middle" class="state-cn">初始态 / 脱力安全模式</text>
+    <text x="172" y="334" text-anchor="middle" class="state-desc">Kp = 0，仅小阻尼保护</text>
+    <text x="172" y="352" text-anchor="middle" class="state-desc">启动运控后的默认状态</text>
+    <rect x="112" y="362" width="120" height="20" rx="10" fill="#F1F5F9"/>
+    <text x="172" y="376" text-anchor="middle" class="badge-text" fill="#475569">上电 / 急停目标态</text>
+  </g>
+
+  <!-- 2. LIE -->
+  <g>
+    <rect x="330" y="245" width="205" height="145" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+    <path d="M 330 257 Q 330 245 342 245 L 523 245 Q 535 245 535 257 L 535 289 L 330 289 Z" fill="#16A34A"/>
+    <text x="432" y="274" text-anchor="middle" class="state-name">LIE</text>
+    <text x="432" y="312" text-anchor="middle" class="state-cn">平滑插值归位模式</text>
+    <text x="432" y="334" text-anchor="middle" class="state-desc">从当前 31 关节实测角度</text>
+    <text x="432" y="352" text-anchor="middle" class="state-desc">平滑插值到默认预备站姿</text>
+    <rect x="372" y="362" width="120" height="20" rx="10" fill="#DCFCE7"/>
+    <text x="432" y="376" text-anchor="middle" class="badge-text" fill="#15803D">悬空检查归位</text>
+  </g>
+
+  <!-- 3. STAND -->
+  <g>
+    <rect x="580" y="245" width="205" height="145" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
+    <path d="M 580 257 Q 580 245 592 245 L 773 245 Q 785 245 785 257 L 785 289 L 580 289 Z" fill="#EA580C"/>
+    <text x="682" y="274" text-anchor="middle" class="state-name">STAND</text>
+    <text x="682" y="312" text-anchor="middle" class="state-cn">硬 PD 站立保持</text>
+    <text x="682" y="334" text-anchor="middle" class="state-desc">31 关节固定目标角 PD</text>
+    <text x="682" y="352" text-anchor="middle" class="state-desc">策略切入与安全退出的枢纽</text>
+    <rect x="615" y="362" width="134" height="20" rx="10" fill="#FFEDD5"/>
+    <text x="682" y="376" text-anchor="middle" class="badge-text" fill="#C2410C">落地踩稳后切策略</text>
+  </g>
+
+  <!-- 4. WALK -->
+  <g>
+    <rect x="930" y="170" width="280" height="148" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 930 182 Q 930 170 942 170 L 1198 170 Q 1210 170 1210 182 L 1210 214 L 930 214 Z" fill="#1D4ED8"/>
+    <text x="1070" y="199" text-anchor="middle" class="state-name">WALK (Baseline)</text>
+    <text x="1070" y="237" text-anchor="middle" class="state-cn">AcController · 12-DoF 腿控行走</text>
+    <text x="1070" y="259" text-anchor="middle" class="state-desc">腿部 12 维 ONNX 推理，腰/臂/头 PD 锁定</text>
+    <text x="1070" y="277" text-anchor="middle" class="state-desc">冷启动容差 0.15 rad / 0.5 s 超时兜底</text>
+    <rect x="1000" y="288" width="140" height="20" rx="10" fill="#DBEAFE"/>
+    <text x="1070" y="302" text-anchor="middle" class="badge-text" fill="#1D4ED8">响应 /cmd_vel 行走</text>
+  </g>
+
+  <!-- 5. DREAMWAQ -->
+  <g>
+    <rect x="930" y="365" width="280" height="148" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+    <path d="M 930 377 Q 930 365 942 365 L 1198 365 Q 1210 365 1210 377 L 1210 409 L 930 409 Z" fill="#0F766E"/>
+    <text x="1070" y="394" text-anchor="middle" class="state-name">DREAMWAQ</text>
+    <text x="1070" y="432" text-anchor="middle" class="state-cn">DreamWaqState · 31-DoF 全身控制</text>
+    <text x="1070" y="454" text-anchor="middle" class="state-desc">106 维观测 × 5 历史帧 → 31 维全身动作</text>
+    <text x="1070" y="472" text-anchor="middle" class="state-desc">内置 Isaac ↔ MuJoCo 关节索引重排</text>
+    <rect x="995" y="483" width="150" height="20" rx="10" fill="#CCFBF1"/>
+    <text x="1070" y="497" text-anchor="middle" class="badge-text" fill="#0F766E">全地形 / 楼梯动态平衡</text>
+  </g>
+
+  <!-- ================= TRANSITION ARROWS ================= -->
+
+  <!-- Start indicator into DEFAULT -->
+  <circle cx="70" cy="205" r="7" fill="#334155"/>
+  <path d="M 77 205 L 172 205 L 172 243" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="172" y="196" text-anchor="middle" class="edge-main">启动运控节点</text>
+
+  <!-- DEFAULT -> LIE -->
+  <path d="M 275 317 L 328 317" fill="none" stroke="#16A34A" stroke-width="2.4" marker-end="url(#arrow-slate)"/>
+  <rect x="242" y="190" width="142" height="38" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>
+  <text x="313" y="206" text-anchor="middle" class="edge-main" fill="#15803D">Start/Stop Control</text>
+  <text x="313" y="222" text-anchor="middle" class="edge-topic">/start_control</text>
+  <line x1="302" y1="228" x2="302" y2="313" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- LIE <-> STAND -->
+  <path d="M 535 305 L 578 305" fill="none" stroke="#EA580C" stroke-width="2.4" marker-end="url(#arrow-slate)"/>
+  <path d="M 578 332 L 537 332" fill="none" stroke="#EA580C" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+  <rect x="492" y="190" width="132" height="38" rx="6" fill="#FFFFFF" stroke="#FED7AA" stroke-width="1"/>
+  <text x="558" y="206" text-anchor="middle" class="edge-main" fill="#C2410C">Mode Switch</text>
+  <text x="558" y="222" text-anchor="middle" class="edge-topic">/switch_mode</text>
+  <line x1="558" y1="228" x2="558" y2="300" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- STAND -> WALK -->
+  <path d="M 785 282 C 845 282, 860 225, 928 225" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <rect x="795" y="182" width="122" height="36" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="856" y="197" text-anchor="middle" class="edge-main" fill="#1D4ED8">Enter Walk</text>
+  <text x="856" y="212" text-anchor="middle" class="edge-topic">/walk_mode</text>
+
+  <!-- WALK -> STAND -->
+  <path d="M 928 272 C 865 272, 855 306, 787 306" fill="none" stroke="#7E22CE" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arrow-purple)"/>
+
+  <!-- STAND -> DREAMWAQ -->
+  <path d="M 785 352 C 845 352, 860 450, 928 450" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+  <rect x="792" y="468" width="128" height="36" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+  <text x="856" y="483" text-anchor="middle" class="edge-main" fill="#0F766E">Enter DreamWaQ</text>
+  <text x="856" y="498" text-anchor="middle" class="edge-topic">/dreamwaq_mode</text>
+
+  <!-- DREAMWAQ -> STAND -->
+  <path d="M 928 408 C 865 408, 855 330, 787 330" fill="none" stroke="#7E22CE" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arrow-purple)"/>
+
+  <!-- Shared Position Control label -->
+  <rect x="793" y="316" width="126" height="38" rx="6" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1.2"/>
+  <text x="856" y="332" text-anchor="middle" class="edge-main" fill="#7E22CE">Position Control</text>
+  <text x="856" y="347" text-anchor="middle" class="edge-topic">/position_control</text>
+
+  <!-- Global Shutdown / Emergency Stop Bus -->
+  <rect x="44" y="566" width="1192" height="82" rx="12" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="68" y="594" class="edge-red">全局安全退出 / 脱力总线（任意运行状态 LIE / STAND / WALK / DREAMWAQ → DEFAULT）</text>
+  <text x="68" y="618" class="state-desc">• 再次点击 Start/Stop Control（/start_control）或触发 /emergency_stop → 立即切回 DEFAULT（Kp = 0, Kd = 3 阻尼脱力）</text>
+  <text x="68" y="637" class="state-desc">• 落地安全退出规范：先点 Position Control Mode（WALK / DREAMWAQ → STAND 站稳）→ 拉紧吊绳离地 → 再点 Start/Stop Control 脱力</text>
+
+  <!-- Vertical drop lines into shutdown bus -->
+  <path d="M 432 390 L 432 564" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <path d="M 682 390 L 682 564" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <path d="M 1070 513 L 1070 564" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <!-- Return bus back to DEFAULT -->
+  <path d="M 172 566 L 172 392" fill="none" stroke="#DC2626" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <rect x="116" y="456" width="112" height="36" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="172" y="471" text-anchor="middle" class="edge-red">立即脱力</text>
+  <text x="172" y="486" text-anchor="middle" class="edge-topic">/start_control</text>
+
+  <!-- Footer notes -->
+  <text x="48" y="684" class="footer">注：所有模式切换内置 0.5 s 防抖与上升沿锁存（Toggle 按钮再次触发前需先复位）；仿真模式切入 WALK / DREAMWAQ 前自动发送 /aima/sim/reset。</text>
+</svg>

@@ -83,23 +83,9 @@ source env.sh
 
 ---
 
-## 四、状态机与虚拟摇杆按键说明
+## 四、状态机（FSM）转换架构与按键说明
 
-```mermaid
-stateDiagram-v2
-    [*] --> DEFAULT : 启动运控（脱力/阻尼）
-    DEFAULT --> LIE : Start/Stop Control（平滑归位）
-    LIE --> STAND : Mode Switch（站立 PD）
-    STAND --> LIE : Mode Switch
-    STAND --> WALK : Enter Walk Mode（12-DoF 腿控）
-    STAND --> DREAMWAQ : Enter DreamWaQ Mode（31-DoF 全身）
-    WALK --> STAND : Position Control Mode（安全退回站立）
-    DREAMWAQ --> STAND : Position Control Mode
-    LIE --> DEFAULT : Start/Stop Control（脱力）
-    STAND --> DEFAULT : Start/Stop Control（脱力）
-    WALK --> DEFAULT : Start/Stop Control（脱力）
-    DREAMWAQ --> DEFAULT : Start/Stop Control（脱力）
-```
+![x2ultraDeploy 运控状态机（FSM）转换架构图](assets/fsm_architecture.png)
 
 | 界面按钮 | 对应话题 | 功能说明 |
 | :--- | :--- | :--- |

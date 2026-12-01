@@ -1,217 +1,190 @@
-# RL_Deploy_aimdkv9
-- [该仓库由此仓库适配灵犀X2机器人得到，原仓库链接由此去](https://github.com/Link-U-OS/rl_deploy.git)
+# x2ultraDeploy (AimDK v1.1.0)
 
-- lx2501_3-v0.9.0.4来自灵犀官方文档
+基于 [Link-U-OS/rl_deploy](https://github.com/Link-U-OS/rl_deploy.git) 适配智元灵犀 **X2 Ultra（31-DoF）** 的强化学习仿真（Sim2Sim）与真机（Off-board）部署框架。
 
-- Ubuntu 22.04LTS
-  
-- 第一次开始
-    - 编译lxsdkv9
-        
-        ```
-        cd lx2501_3-v0.9.0.4
-        source /opt/ros/humble/setup.bash
-        colcon build
-        ```
-        
-        ```
-        运行日志:
-        ……………………………………此处省略大量内容……………………………………
-        ---
-        Finished <<< py_examples [0.71s]
-        
-        Summary: 4 packages finished [2.17s]
-          1 package had stderr output: py_examples
-        解读：
-        	py_examples.data下只有一个rgb_head_rear_mask.png暂时用不到，该警告被暂时搁置
-        
-        ```
-        
-    - 创建虚拟环境 venv
-        
-        ```
-        cd aimrl_sdk
-        source ../lx2501_3-v0.9.0.4/install/setup.bash
-        uv sync
-        source .venv/bin/activate
-        ```
-        
-        ```
-        运行日志:
-        略
-        ```
-        
-    - 编译仿真
-        
-        ```
-        cd mujoco_sim
-        source ../aimrl_sdk/.venv/bin/activate
-        ./build.sh
-        ```
-        
-        ```
-        问题日志
-        情况
-        SSL connect error / unexpected eof while reading
-        解决
-        代理软件切换为规则全局或换节点或关闭ssl校验
-        ```
-        
-    - 启动仿真
-        
-        ```
-        cd ../mujoco_sim_install/bin
-        source /opt/ros/humble/setup.bash
-        ./start_x2ultra.sh
-        ```
-        
-        ![image.png](RL_Deploy_aimdkv9/image.png)
-        
-        ```
-        通信测试
-        source /home/suzumiyaharuhi/rl_deploy_aimdkv9/lx2501_3-v0.9.0.4/install/setup.bash
-        ros2 topic echo /aima/hal/joint/head/state --once
-        打印结果是
-        A message was lost!!!
-        	total count change:1
-        	total count: 1---
-        A message was lost!!!
-        	total count change:1
-        	total count: 2---
-        A message was lost!!!
-        	total count change:1
-        	total count: 3---
-        A message was lost!!!
-        	total count change:1
-        	total count: 4---
-        A message was lost!!!
-        	total count change:1
-        	total count: 5---
-        A message was lost!!!
-        	total count change:1
-        	total count: 6---
-        A message was lost!!!
-        	total count change:1
-        	total count: 7---
-        A message was lost!!!
-        	total count change:1
-        	total count: 8---
-        A message was lost!!!
-        	total count change:1
-        	total count: 9---
-        A message was lost!!!
-        	total count change:1
-        	total count: 10---
-        header:
-          stamp:
-            sec: 1778148107
-            nanosec: 377391121
-          frame_id: x2_head
-          sequence: 865248
-          meas_stamp:
-            sec: 0
-            nanosec: 0
-        state:
-          value: 0
-        joints:
-        - name: head_yaw_joint
-          position: 0.0004629580648514087
-          velocity: -2.0745912991932963e-05
-          effort: 0.0
-          coil_temp: 40
-          motor_temp: 40
-          motor_vol: 24
-        - name: head_pitch_joint
-          position: -0.2989850234776714
-          velocity: -1.8394082567103802e-07
-          effort: 0.0
-          coil_temp: 40
-          motor_temp: 40
-          motor_vol: 24
-        ---
-        ```
-        
-    - 编译运控
-        
-        另起终端
-        
-        ```
-        cd deploy/
-        source /opt/ros/humble/setup.bash
-        source ../lx2501_3-v0.9.0.4/install/setup.bash
-        source ../aimrl_sdk/.venv/bin/activate
-        colcon build
-        ```
-        
-        运行日志
-        
-        ```
-        ……………………………………此处省略大量内容……………………………………
-        ---
-        Finished <<< legged_system [2min 2s]
-                                  
-        Summary: 5 packages finished [2min 2s]
-          3 packages had stderr output: joint_msgs legged_system rl_controllers
-        
-        ```
-        
-    - 运行运控
-        
-        ```
-        cd deploy/
-        bash install/deploy_assets/scripts/start_rl_control_sim_ros2.sh
-        ```
-        
-        ```
-        运行日志
-        ……………………………………此处省略大量内容……………………………………
-        [ros2_control_node-1] [INFO] [1778149210.467014374] [rclcpp]: 87
-        [ros2_control_node-1] [INFO] [1778149210.467016293] [rclcpp]: 90
-        [spawner-6] [INFO] [1778149210.470790596] [spawner_rl_controllers]: Configured and activated rl_controllers
-        [INFO] [spawner-6]: process has finished cleanly [pid 284688]
-        ```
-        
-    - 运行虚拟摇杆
-        
-        另起终端
-        
-        ```
-        cd deploy
-        source ../aimrl_sdk/.venv/bin/activate
-        source /opt/ros/humble/setup.bash
-        source ../lx2501_3-v0.9.0.4/install/setup.bash
-        python3 install/deploy_assets/scripts/joy_interface.py
-        ```
-        
-        ![image.png](RL_Deploy_aimdkv9/image%201.png)
-        
-        选中start/stop Control后，机器人变为默认姿态，Mode Switch转换到站立姿态后，点击EnterWalkMode，机器人站起来了
-        
-        ![image.png](RL_Deploy_aimdkv9/image%202.png)
-        
-        ![image.png](RL_Deploy_aimdkv9/image%203.png)
+* **`main` 分支**：已适配官方 **AimDK v1.1.0 (`gfaf4c94`)** 协议层，真机验证通过（适配 `release-lx2501_3_t3d5-soc0-v1.1.5` 等 v1.1.x 系统固件）。
+* **`v0.9` 分支**：保留早期 AimDK v0.9 (`lx2501_3-v0.9.0.4`) 版本。
 
-        选中DreamWaq就进入楼梯模式
+---
 
-        ![image.png](RL_Deploy_aimdkv9/x2dwaq_mujoco.png)
+## 一、环境要求
 
-- 快速启动
-    
-    加载环境直接source env.sh,但是预先要更改成自己的路径
+* **操作系统**：Ubuntu 22.04 LTS
+* **ROS 2**：Humble
+* **CMake**：`>= 3.24` 且 `< 4.0`（若系统自带 3.22，可通过 `uv tool install "cmake>=3.24,<4.0"` 安装到 `~/.local/bin`）
+* **Python 包管理**：`uv`
 
-- 真机部署
-    
-    完成环境配置后，
-    off board:网线连接，配置网卡后10.0.1.2，255.255.255.0后，用其自带运控调整到接近自然站立姿态后，关闭自带运控
-        
-        ```
-        source env.sh
-        cd deploy
-        bash install/deploy_assets/scripts/start_rl_control_real_ros2.sh
-        另起终端
-        source env.sh
-        cd deploy
-        python3 install/deploy_assets/scripts/joy_interface.py
-        操作与仿真相同，暂未支持真实手柄
-        ```
-    这套 ROS2 off-board 通信频率是够的，网线带宽也不是瓶颈,两个模型都可以部署实机。
+---
+
+## 二、目录结构
+
+```text
+x2ultraDeploy/
+├── aimdk_v1.1.0/        # [协议层] 官方 AimDK v1.1.0 ROS 2 消息 (aimdk_msgs) 与例程
+├── aimrl_sdk/           # [Python SDK 层] 基于 pybind11 + AimRT 的轻量封装
+├── mujoco_sim/          # [仿真层] AimRT + MuJoCo 仿真器（编译输出到 mujoco_sim_install/）
+├── deploy/              # [核心运控层] ros2_control 硬件接口 (legged_system) 与 RL 控制器 (rl_controllers)
+├── assets/              # README 配图
+└── env.sh               # 一键激活工作空间环境（自动定位仓库路径）
+```
+
+---
+
+## 三、首次编译构建
+
+以下命令均在仓库根目录执行（使用相对路径，无需手动修改绝对路径）：
+
+### 1. 编译协议层 `aimdk_v1.1.0`
+```bash
+cd aimdk_v1.1.0
+source /opt/ros/humble/setup.bash
+PYTHONNOUSERSITE=1 colcon build
+cd ..
+```
+
+### 2. 配置 `aimrl_sdk` 虚拟环境
+```bash
+cd aimrl_sdk
+source /opt/ros/humble/setup.bash
+source ../aimdk_v1.1.0/install/setup.bash
+uv sync
+cd ..
+```
+
+### 3. 编译 MuJoCo 仿真器
+```bash
+cd mujoco_sim
+source /opt/ros/humble/setup.bash
+source ../aimdk_v1.1.0/install/setup.bash
+source ../aimrl_sdk/.venv/bin/activate
+./build.sh
+cd ..
+```
+> 若拉取依赖时出现 `SSL connect error / unexpected eof while reading`，请切换代理节点或全局模式后重试。
+
+### 4. 编译运控部署工作空间 `deploy`
+```bash
+cd deploy
+source /opt/ros/humble/setup.bash
+source ../aimdk_v1.1.0/install/setup.bash
+source ../aimrl_sdk/.venv/bin/activate
+PYTHONNOUSERSITE=1 colcon build
+cd ..
+```
+
+### 快速激活环境
+后续每次打开新终端，在仓库根目录直接执行即可（`env.sh` 会自动定位当前仓库路径）：
+```bash
+source env.sh
+```
+
+---
+
+## 四、本地 MuJoCo 仿真测试
+
+> 若此前刚跑过真机测试，切回本地仿真前请先执行 `unset FASTRTPS_DEFAULT_PROFILES_FILE && ros2 daemon stop`。
+
+### 终端 1：启动仿真器
+```bash
+cd mujoco_sim_install/bin
+source /opt/ros/humble/setup.bash
+./start_x2ultra.sh
+```
+![MuJoCo 仿真界面](assets/image.png)
+
+通信测试（另开终端可选验证）：
+```bash
+source env.sh
+ros2 topic echo /aima/hal/joint/head/state --once
+```
+正常输出应包含 v1.1.0 协议字段（`error_code: 0`）：
+```yaml
+joints:
+- name: head_yaw_joint
+  position: ...
+  velocity: ...
+  effort: 0.0
+  error_code: 0
+- name: head_pitch_joint
+  position: ...
+  velocity: ...
+  effort: 0.0
+  error_code: 0
+```
+
+### 终端 2：启动 RL 运控节点
+```bash
+source env.sh
+cd deploy
+bash install/deploy_assets/scripts/start_rl_control_sim_ros2.sh
+```
+等待终端打印 `Configured and activated rl_controllers`。
+
+### 终端 3：启动虚拟摇杆
+```bash
+source env.sh
+cd deploy
+python3 install/deploy_assets/scripts/joy_interface.py
+```
+![虚拟摇杆界面](assets/image_1.png)
+
+操作顺序（每次切换间隔 `> 0.5s`）：
+1. 点击 **`Start/Stop Control`**（`DEFAULT → LIE`，机器人平滑归位到默认姿态）；
+2. 点击 **`Mode Switch`**（`LIE → STAND`，进入站立位控）；
+3. 点击 **`Enter Walk Mode`**（`STAND → WALK`，12 维腿控行走）或 **`Enter DreamWaQ Mode`**（`STAND → DREAMWAQ`，31 维全身爬楼模式）。
+
+![站立与行走](assets/image_2.png)
+![行走模式](assets/image_3.png)
+![DreamWaQ 楼梯模式](assets/x2dwaq_mujoco.png)
+
+---
+
+## 五、Off-board 真机部署流程
+
+> **安全提醒**：首次上机务必**吊装保护**，旁边留人随时准备拍硬件急停。
+
+### 1. 网络配置
+* 用网线直连上位机与机器人网口；
+* 上位机有线网卡配置静态 IP：**`10.0.1.2`**，子网掩码 **`255.255.255.0`**（与 `deploy/ros_dds_configuration.xml` 白名单一致）。
+
+### 2. 关闭自带运控（终端 1 — SSH 登录机器人）
+先用机器人自带运控将姿态调至接近自然站立并拉紧吊绳，再停止内置 `mc`：
+```bash
+ssh agi@10.0.1.40
+aima em stop-app mc
+```
+可在上位机确认底层命令通道已释放（`Publisher count: 0`）：
+```bash
+source env.sh
+export ROS_LOCALHOST_ONLY=0
+export FASTRTPS_DEFAULT_PROFILES_FILE=$PWD/deploy/ros_dds_configuration.xml
+ros2 daemon stop
+ros2 topic info /aima/hal/joint/leg/command
+```
+
+### 3. 启动真机 RL 运控（终端 2 — 上位机）
+```bash
+source env.sh
+cd deploy
+USE_FASTRTPS_PROFILE=1 bash install/deploy_assets/scripts/start_rl_control_real_ros2.sh
+```
+> 默认加载 `x2_baseline`；如需切换配置可追加参数，如 `controllers_config:=x2_dreamwaq`。
+
+### 4. 启动虚拟摇杆（终端 3 — 上位机）
+```bash
+source env.sh
+export ROS_LOCALHOST_ONLY=0
+export FASTRTPS_DEFAULT_PROFILES_FILE=$PWD/deploy/ros_dds_configuration.xml
+cd deploy
+python3 install/deploy_assets/scripts/joy_interface.py
+```
+
+### 5. 上机与安全退出顺序
+* **悬空验证**：`Start/Stop Control`（`DEFAULT → LIE`）→ `Mode Switch`（`LIE → STAND`）→ `Enter Walk Mode` / `Enter DreamWaQ Mode` 验证正常后，点 `Position Control Mode` 退回 `STAND`。
+* **落地行走**：在 `STAND` 状态下缓慢下放踩稳地面，再次点击 `Enter Walk Mode` / `Enter DreamWaQ Mode`，激活 `Deadman Button` 后轻推摇杆控制移动（暂未接入实体手柄）。
+* **安全退出**：
+  1. 在地面先点 **`Position Control Mode`** 切回 `STAND` 站稳；
+  2. 拉紧吊绳离地后再点 **`Start/Stop Control`** 脱力（`DEFAULT`）；
+  3. 终端 2/3 `Ctrl+C` 退出，终端 1 执行 `aima em start-app mc` 恢复自带运控。
+
+> 实测网线直连 ROS 2 通信频率稳定在 ~500 Hz（抖动 ~0.1 ms），Baseline 与 DreamWaQ 两个模型均已验证可上实机。
